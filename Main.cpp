@@ -1,23 +1,26 @@
 #include <iostream>
 #include <string>
 #include <limits>
+#include "AllCustomers.h"
+#include "AllPurchases.h"
 
 using namespace std;
 
 
 // prototypes
-int  GetValidatedInt();
+int  GetValidatedInt(int min, int max);
 void ShowMainMenu();
-void HandleCustomerMenu();
-void HandlePurchaseMenu();
-void HandleFileMenu();
-void CreateServiceEstimateWorkflow();
+void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases);
+void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases);
+void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases);
+void CreateServiceEstimateWorkflow(AllCustomers& customers, AllPurchases& purchases);
 
 int main() {
 	// figuring out github solo project setup
     // need to load customers and purchases from files in constructors
-    // loook up later how to call customers.LoadFromFile("customers.txt"); etc.
-
+    // look up later how to call customers.LoadFromFile("customers.txt"); etc.
+    AllCustomers customers;
+    AllPurchases purchases;
     int choice = -1;
 
     cout << "CyberCare Freelance Client Manager\n";
@@ -43,7 +46,7 @@ int main() {
             HandleFileMenu(customers, purchases);
             break;
         case 0:
-            cout << "To-Do: auto-save any unsaved work before exit.\n";
+            cout << "auto-save any unsaved work before exit.\n";
             cout << "Goodbye.\n";
             break;
         }
@@ -52,7 +55,27 @@ int main() {
     return 0;
 }
 
+//fail safe helper
+int GetValidatedInt(int min, int max) {
+    int value;
 
+    while (true) {
+        if (cin >> value) {
+            if (value >= min && value <= max) {
+                return value;
+            }
+            else {
+                cout << "Enter a number between "
+                    << min << " and " << max << ": ";
+            }
+        }
+        else {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Numbers only: ";
+        }
+    }
+}
 
 // Main menu
 void ShowMainMenu() {
@@ -65,7 +88,7 @@ void ShowMainMenu() {
 }
 
 // Customer management
-void HandleCustomerMenu() {
+void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases) {
     int choice = -1;
 
     do {
@@ -112,7 +135,7 @@ void HandleCustomerMenu() {
     } while (choice != 0);
 }
 // Purchase/session
-void HandlePurchaseMenu() {
+void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases) {
     int choice = -1;
 
     do {
@@ -143,7 +166,7 @@ void HandlePurchaseMenu() {
 }
 
 // File / save 
-void HandleFileMenu() {
+void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases) {
     int choice = -1;
 
     do {
@@ -170,7 +193,7 @@ void HandleFileMenu() {
 }
 
 // Service estimate 
-void CreateServiceEstimateWorkflow() {
+void CreateServiceEstimateWorkflow(AllCustomers& customers, AllPurchases& purchases) {
     cout << "\nService Estimate / Checklist\n";
     cout << "- Ask: new or existing client.\n";
     cout << "- If existing: show indexed list and select.\n";
