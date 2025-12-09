@@ -1,0 +1,28 @@
+# Visual Studio cache
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build directories
+Debug/
+Release/
+x64/
+
+# Build artifacts
+*.obj
+*.exe
+*.ilk
+*.pdb
+*.tlog
+*.log
+*.idb
+
+# Temporary files
+*.cache
+*.pdb
+
+# Do NOT ignore source files
+*.cpp
+*.h
