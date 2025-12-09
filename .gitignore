@@ -22,7 +22,3 @@ x64/
 # Temporary files
 *.cache
 *.pdb
-
-# Do NOT ignore source files
-*.cpp
-*.h
