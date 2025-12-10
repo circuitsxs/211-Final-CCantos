@@ -94,7 +94,7 @@ void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases) {
     do {
         cout << "\nCustomer Management\n";
         cout << "1. Print all customers\n";
-        cout << "2. Sort customers (asc/desc by name)\n";
+        cout << "2. Sort customers \n";
         cout << "3. View a customer's details + purchases\n";
         cout << "4. Print total spend for a customer\n";
         cout << "5. Add new customer(s)\n";
