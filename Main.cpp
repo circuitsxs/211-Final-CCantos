@@ -12,8 +12,32 @@ void ShowMainMenu();
 void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases);
 void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases);
 void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases);
-void CreateServiceEstimateWorkflow(AllCustomers& customers, AllPurchases& purchases);
+//got help from chatgpt for this workflow function
+void CreateWorkflow(AllCustomers& customers, AllPurchases& purchases);
 string GetSafeString(const string& prompt, size_t maxLen);
+//this will print out a numbered list of all the clients and will force
+//the user to pick a valid input
+int SelectCustomerMenu(const AllCustomers& customers) {
+    int count = customers.GetCount();
+    if (count == 0) {
+        cout << "No customers available.\n";
+        return -1;
+    }
+
+    cout << "\nSelect a Customer:\n";
+    for (int i = 0; i < count; i++) {
+        const Customer& c = customers.GetCustomerAt(i);
+        cout << i + 1 << ". "
+            << c.firstName << " " << c.lastName
+            << "  (Acct: " << c.accountNumber << ")\n";
+    }
+
+    cout << "Enter choice (1-" << count << "): ";
+    int choice = GetValidatedInt(1, count);
+
+    return choice - 1;
+}
+
 
 int main() {
     AllCustomers customers;
@@ -36,7 +60,7 @@ int main() {
             HandlePurchaseMenu(customers, purchases);
             break;
         case 3:
-            CreateServiceEstimateWorkflow(customers, purchases);
+            CreateWorkflow(customers, purchases);
             break;
         case 4:
             HandleFileMenu(customers, purchases);
@@ -50,7 +74,7 @@ int main() {
 
     return 0;
 }
-
+//forces user to enter a valid integer within a range
 int GetValidatedInt(int min, int max) {
     int value;
 
@@ -72,7 +96,7 @@ int GetValidatedInt(int min, int max) {
         }
     }
 }
-
+//prompts and clears left over input junk
 string GetSafeString(const string& prompt, size_t maxLen) {
     cout << prompt;
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -85,7 +109,7 @@ string GetSafeString(const string& prompt, size_t maxLen) {
     }
     return input;
 }
-
+//main menu display
 void ShowMainMenu() {
     cout << "\nMain Menu\n";
     cout << "1. Customer Management\n";
@@ -118,59 +142,45 @@ void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases) {
             break;
 
         case 2: {
-            cout << "\n\nSort Clients\n";
-            cout << "1. Ascending\n";
-            cout << "2. Descending\n\n";
+            cout << "\nSort Customers\n";
+            cout << "1. Ascending (A ? Z)\n";
+            cout << "2. Descending (Z ? A)\n";
+            cout << "Enter choice: ";
+
             int sortChoice = GetValidatedInt(1, 2);
 
-            customers.SortByName(sortChoice == 1);
+            bool ascending = (sortChoice == 1);
+            customers.SortByName(ascending);
 
-            cout << "\nSorted Customer List:\n";
-            customers.PrintAll();   // NEW — show sorted results
-
+            customers.PrintAll();
             break;
         }
 
         case 3: {
-            cout << "\nCustomer List:\n";
-            customers.PrintAll();   // NEW — show list before selection
-
-            cout << "\n\nEnter Account Number: ";
-            string acct;
-            cin >> acct;
-
-            int idx = customers.FindByAccount(acct);
-            if (idx == -1) {
-                cout << "Account not found.\n";
-                break;
-            }
+            int idx = SelectCustomerMenu(customers);
+            if (idx == -1) break;
 
             const Customer& c = customers.GetCustomerAt(idx);
             cout << "\nSelected Customer:\n";
-            cout << c.firstName << " " << c.lastName << "  Acct:" << c.accountNumber << "\n";
+            cout << c.firstName << " " << c.lastName
+                << "  Acct:" << c.accountNumber << "\n";
 
             auto list = purchases.GetPurchasesForAccount(c.accountNumber);
             cout << "Purchases:\n";
             for (const auto& p : list)
-                cout << "- " << p.date << "  " << p.item << "  $" << p.amount << "\n";
+                cout << "- " << p.date << "  " << p.item
+                << "  $" << p.amount << "\n";
 
             break;
         }
 
-
         case 4: {
-            cout << "Enter Account Number: ";
-            string acct;
-            cin >> acct;
-
-            int idx = customers.FindByAccount(acct);
-            if (idx == -1) {
-                cout << "Account not found.\n";
-                break;
-            }
+            int idx = SelectCustomerMenu(customers);
+            if (idx == -1) break;
 
             const auto& c = customers.GetCustomerAt(idx);
             double total = purchases.GetTotalForAccount(c.accountNumber);
+
             cout << "Total spend: $" << total << "\n";
 
             break;
@@ -262,7 +272,7 @@ void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases) {
     } while (choice != 0);
 }
 
-void CreateServiceEstimateWorkflow(AllCustomers& customers, AllPurchases& purchases) {
+void CreateWorkflow(AllCustomers& customers, AllPurchases& purchases) {
     cout << "\nService Estimate / Checklist\n";
     cout << "- Ask: new or existing client.\n";
     cout << "- If existing: show indexed list and select.\n";
