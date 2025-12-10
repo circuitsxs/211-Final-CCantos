@@ -6,6 +6,7 @@
 #include <vector>
 using namespace std;
 
+//single purchase record
 struct Purchase {
     string accountNumber;
     string item;
@@ -14,6 +15,8 @@ struct Purchase {
 };
 
 class AllCustomers;  
+
+//all customer purchases
 
 class AllPurchases {
 public:

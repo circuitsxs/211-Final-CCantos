@@ -14,6 +14,7 @@ void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases);
 void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases);
 void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases);
 void CreateServiceEstimateWorkflow(AllCustomers& customers, AllPurchases& purchases);
+string GetSafeString(const string& prompt, size_t maxLen);
 
 int main() {
 	// figuring out github solo project setup
@@ -62,6 +63,7 @@ int GetValidatedInt(int min, int max) {
     while (true) {
         if (cin >> value) {
             if (value >= min && value <= max) {
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
                 return value;
             }
             else {
@@ -76,7 +78,20 @@ int GetValidatedInt(int min, int max) {
         }
     }
 }
+// added this as a fail safe to trim up entries and provide notification
+string GetSafeString(const string& prompt, size_t maxLen) {
+    cout << prompt;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
+    string input;
+    getline(cin, input);
+
+    if (input.length() > maxLen) {
+        cout << "**Input too long — trimming to " << maxLen << " characters.**\n";
+        input = input.substr(0, maxLen);
+    }
+    return input;
+}
 // Main menu
 void ShowMainMenu() {
     cout << "\nMain Menu\n";
@@ -111,16 +126,37 @@ void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases) {
             customers.PrintAll();
             break;
         case 2:
-            cout << "sort by";
+            cout << "Sort Client";
+            int sortChoice = GetValidatedInt(1, 2);
+            customers.SortByName(sortChoice == 1);
+            cout << "Sorting complete.\n";
+
             break;
         case 3:
-            cout << "select customer by index and show details + purchases.\n";
+            cout << "Enter customer index: ";
+            int index = GetValidatedInt(0, customers.GetCount() - 1);
+
+            const Customer& c = customers.GetCustomerAt(index);
+            cout << "\nSelected Customer:\n";
+            cout << c.firstName << " " << c.lastName << "  Acct:" << c.accountNumber << "\n";
+
+            auto list = purchases.GetPurchasesForAccount(c.accountNumber);
+            cout << "Purchases:\n";
+            for (const auto& p : list)
+                cout << "- " << p.date << "  " << p.item << "  $" << p.amount << "\n";
+
             break;
         case 4:
-            cout << "select customer and show total spend.\n";
+            cout << "Enter customer index: ";
+            int index = GetValidatedInt(0, customers.GetCount() - 1);
+            const auto& c = customers.GetCustomerAt(index);
+            double total = purchases.GetTotalForAccount(c.accountNumber);
+            cout << "Total spend: $" << total << "\n";
+
             break;
+
         case 5:
-            cout << "call a recursive as per the teacher customers.AddCustomersRecursive();\n";
+            customers.AddCustomersRecursive();
             break;
         case 6:
             cout << "select customer and update info.\n";
@@ -180,10 +216,17 @@ void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases) {
 
         switch (choice) {
         case 1:
-            customers.PrintAll();
+            customers.SaveToFile("customers.csv");
+            purchases.SaveToFile("purchases.csv");
             break;
         case 2:
-            cout << "ask for new filenames and save data.\n";
+            cout << "Enter new customer filename: ";
+            string cust = GetSafeString("", 80);
+            cout << "Enter new purchases filename: ";
+            string pur = GetSafeString("", 80);
+
+            customers.SaveToFile(cust);
+            purchases.SaveToFile(pur);
             break;
         case 0:
             cout << "Returning to main menu.\n";
