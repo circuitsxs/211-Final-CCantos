@@ -2,8 +2,18 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <limits>  
 
 using namespace std;
+
+//adding that trim helper again
+
+static string Trim(const string& s) {
+    size_t start = s.find_first_not_of(" \t");
+    size_t end = s.find_last_not_of(" \t");
+    if (start == string::npos) return "";
+    return s.substr(start, end - start + 1);
+}
 
 //This will load all purchases from CSV - will need to edit for neatness later
 bool AllPurchases::LoadFromFile(const string& filename) {
@@ -22,13 +32,21 @@ bool AllPurchases::LoadFromFile(const string& filename) {
         stringstream ss(line);
         Purchase p;
 
-        getline(ss, p.accountNumber, ',');
-        getline(ss, p.item, ',');
-        getline(ss, p.date, ',');
+        getline(ss, p.accountNumber, ','); p.accountNumber = Trim(p.accountNumber);
+        getline(ss, p.item, ',');          p.item = Trim(p.item);
+        getline(ss, p.date, ',');          p.date = Trim(p.date);
 
         string amountStr;
         getline(ss, amountStr, ',');
-        p.amount = stod(amountStr);
+        amountStr = Trim(amountStr);
+
+		//Safe stod conversion - research wtf is this later
+        try {
+            p.amount = stod(amountStr);
+        }
+        catch (...) {
+            p.amount = 0.0;
+        }
 
         purchases.push_back(p);
     }

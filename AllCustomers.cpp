@@ -4,8 +4,17 @@
 #include <fstream>
 #include <sstream>
 #include <algorithm>
+#include <limits>
 
 using namespace std;
+
+//adding a trim helper 
+static string Trim(const string& s) {
+    size_t start = s.find_first_not_of(" \t");
+    size_t end = s.find_last_not_of(" \t");
+    if (start == string::npos) return "";
+    return s.substr(start, end - start + 1);
+} //this will remove leading and trailing spaces from the csv
 
 AllCustomers::AllCustomers() {
     nextAccountNumber = 617; //starting here so that customers dont realize im starting out
@@ -31,19 +40,19 @@ bool AllCustomers::LoadFromFile(const string& filename) {
         if (line.empty()) 
             continue;
 
-        stringstream ss(line); //this allows you to extract fields
+        stringstream ss(line); //cleaned this up to prevent overflow/spaces
         Customer c;
 
-        getline(ss, c.firstName, ',');
-        getline(ss, c.lastName, ',');
-        getline(ss, c.businessName, ',');
-        getline(ss, c.accountNumber, ',');
-        getline(ss, c.streetAddress, ',');
-        getline(ss, c.city, ',');
-        getline(ss, c.state, ',');
-        getline(ss, c.zipCode, ',');
-        getline(ss, c.phoneNumber, ',');
-        getline(ss, c.email, ',');
+        getline(ss, c.firstName, ',');      c.firstName = Trim(c.firstName);
+        getline(ss, c.lastName, ',');       c.lastName = Trim(c.lastName);
+        getline(ss, c.businessName, ',');   c.businessName = Trim(c.businessName);
+        getline(ss, c.accountNumber, ',');  c.accountNumber = Trim(c.accountNumber);
+        getline(ss, c.streetAddress, ',');  c.streetAddress = Trim(c.streetAddress);
+        getline(ss, c.city, ',');           c.city = Trim(c.city);
+        getline(ss, c.state, ',');          c.state = Trim(c.state);
+        getline(ss, c.zipCode, ',');        c.zipCode = Trim(c.zipCode);
+        getline(ss, c.phoneNumber, ',');    c.phoneNumber = Trim(c.phoneNumber);
+        getline(ss, c.email, ',');          c.email = Trim(c.email);
 
         customers.push_back(c);
 
@@ -83,40 +92,6 @@ bool AllCustomers::SaveToFile(const string& filename) const {
     return true;
 }
 
-/*void AllCustomers::PrintAll() const {
-    if (customers.empty()) {
-        cout << "\nNo customers found.\n";
-        return;
-    }
-
-    cout << "\nCustomers\n";
-    cout << left
-        << setw(4) << "Idx"
-        << setw(15) << "Last"
-        << setw(15) << "First"
-        << setw(20) << "Business"
-        << setw(8) << "Acct"
-        << setw(15) << "City"
-        << setw(6) << "State"
-        << setw(15) << "Phone"
-        << "\n";
-
-    for (size_t i = 0; i < customers.size(); ++i) {
-        const Customer& c = customers[i];
-        cout << left
-            << setw(4) << i
-            << setw(15) << c.lastName
-            << setw(15) << c.firstName
-            << setw(20) << c.businessName
-            << setw(8) << c.accountNumber
-            << setw(15) << c.city
-            << setw(6) << c.state
-            << setw(15) << c.phoneNumber
-            << "\n";
-    }
-}
-*/
-//replaced with this different formatting 
 void AllCustomers::PrintAll() const {
     if (customers.empty()) {
         cout << "No customers found.\n";
@@ -125,7 +100,7 @@ void AllCustomers::PrintAll() const {
 
     cout << "\nCustomers\n";
     cout << left
-        << setw(4) << "Idx"
+        
         << setw(20) << "Last Name"
         << setw(20) << "First Name"
         << setw(30) << "Business"
@@ -141,7 +116,7 @@ void AllCustomers::PrintAll() const {
         const auto& c = customers[i];
 
         cout << left
-            << setw(4) << i
+            
             << setw(20) << c.lastName
             << setw(20) << c.firstName
             << setw(30) << c.businessName
@@ -224,12 +199,12 @@ const Customer& AllCustomers::GetCustomerAt(size_t index) const {
 Customer& AllCustomers::GetCustomerAt(size_t index) {
     return customers.at(index);
 }
-
+//adds customer
 void AllCustomers::AddCustomer(const Customer& c) {
     //assigns the account number automatically using nextAccountNumber
     Customer newC = c;
     newC.accountNumber = GenerateAccountNumber();
-    customers.push_back(c);
+    customers.push_back(newC);
 }
 //update custmer
 void AllCustomers::UpdateCustomer(size_t index, const Customer& updated) {
@@ -262,8 +237,10 @@ void AllCustomers::AddCustomersRecursive() {
     cout << "Last name: ";
     cin >> c.lastName;
 
+    // clear leftover newline before getline
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
     cout << "Business name (or leave blank): ";
-    cin.ignore();
     getline(cin, c.businessName);
 
     cout << "Phone number: ";
@@ -272,7 +249,9 @@ void AllCustomers::AddCustomersRecursive() {
     cout << "Email: ";
     cin >> c.email;
 
-    AddCustomer(c);
+    // Generate correct account #
+    c.accountNumber = GenerateAccountNumber();
+    customers.push_back(c);
 
     cout << "Add another customer? (1 = yes, 0 = no): ";
     int again = 0;

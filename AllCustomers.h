@@ -23,26 +23,27 @@ class AllCustomers {
 public:
     AllCustomers(); //constructor
 
+	//print and sort
     void PrintAll() const;
     void SortByName(bool ascending);
-    void AddCustomersRecursive();
+   
     
 	//add, update, delete
     void AddCustomer(const Customer& c);
-    void UpdateCustomer(size_t index,  const Customer& updated);
+    void AddCustomersRecursive();
+    void UpdateCustomer(size_t index,  const Customer& updated); 
     void DeleteCustomer(size_t index);
     
-	//find by account number- not sure if needed
-	int FindByAccount(const string& accountNumber) const;
-    int GetCount() const { return static_cast<int>(customers.size()); }
-    
-    // account number generator
-    string GenerateAccountNumber();
-
-    //chatgpt recommended adding these below to correct and get my code working
+	    
+    //helpers
     const Customer& GetCustomerAt(size_t index) const;
     Customer& GetCustomerAt(size_t index);
-      
+    int GetCount() const { return (int)customers.size(); }
+    int FindByAccount(const string& acct) const;
+    
+	//account number generator
+    string GenerateAccountNumber();
+
     // file operations
     bool LoadFromFile(const string& filename);
     bool SaveToFile(const string& filename) const;
