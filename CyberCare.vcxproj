@@ -131,6 +131,9 @@
     <ClInclude Include="AllCustomers.h" />
     <ClInclude Include="AllPurchases.h" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="customers.csv" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

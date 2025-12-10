@@ -61,7 +61,10 @@ bool AllCustomers::LoadFromFile(const string& filename) {
 //save csv
 bool AllCustomers::SaveToFile(const string& filename) const {
     ofstream file(filename);
-    if (!file.is_open()) return false;
+    if (!file.is_open()) {
+        cout << "Error";
+        return false;
+    }
 
     for (const auto& c : customers) {
         file << c.firstName << ","
@@ -75,6 +78,8 @@ bool AllCustomers::SaveToFile(const string& filename) const {
             << c.phoneNumber << ","
             << c.email << "\n";
     }
+
+    cout << "Customers Saved to: " << filename << "\n";
     return true;
 }
 
@@ -119,19 +124,35 @@ void AllCustomers::PrintAll() const {
     }
 
     cout << "\nCustomers\n";
+    cout << left
+        << setw(4) << "Idx"
+        << setw(20) << "Last Name"
+        << setw(20) << "First Name"
+        << setw(30) << "Business"
+        << setw(8) << "Acct"
+        << setw(18) << "City"
+        << setw(8) << "State"
+        << setw(15) << "Phone"
+        << "\n";
+
+    cout << string(130, '-') << "\n";
+
     for (size_t i = 0; i < customers.size(); i++) {
         const auto& c = customers[i];
-        cout << i << ": "
-            << c.lastName << ", " << c.firstName;
 
-        if (!c.businessName.empty())
-            cout << " (" << c.businessName << ")";
-
-       cout << " | Acct: " << c.accountNumber
-            << " | " << c.city << ", " << c.state
-            << " | " << c.phoneNumber
+        cout << left
+            << setw(4) << i
+            << setw(20) << c.lastName
+            << setw(20) << c.firstName
+            << setw(30) << c.businessName
+            << setw(8) << c.accountNumber
+            << setw(18) << c.city
+            << setw(8) << c.state
+            << setw(15) << c.phoneNumber
             << "\n";
     }
+
+    cout << "\n";
 }
 // sort
 void AllCustomers::SortByName(bool ascending) {
