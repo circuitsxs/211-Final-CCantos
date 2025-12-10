@@ -206,11 +206,42 @@ void AllCustomers::AddCustomer(const Customer& c) {
     newC.accountNumber = GenerateAccountNumber();
     customers.push_back(newC);
 }
-//update custmer
-void AllCustomers::UpdateCustomer(size_t index, const Customer& updated) {
-    if (index < customers.size()) {
-        customers[index] = updated;
-    }
+//update custmer update tonight
+void AllCustomers::UpdateCustomerInteractive(size_t index) {
+    if (index >= customers.size()) return;
+
+    Customer& c = customers[index];
+
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    cout << "\nUpdating customer: "
+        << c.firstName << " " << c.lastName
+        << " (Acct: " << c.accountNumber << ")\n";
+
+    auto editField = [&](const string& fieldName, string& fieldValue, size_t maxLen = 40) {
+        cout << fieldName << " [" << fieldValue << "]: ";
+        string input;
+        getline(cin, input);
+        if (!input.empty()) {
+            if (input.length() > maxLen) {
+                cout << "**Trimmed to " << maxLen << " chars**\n";
+                input = input.substr(0, maxLen);
+            }
+            fieldValue = input;
+        }
+        };
+
+    editField("First Name", c.firstName);
+    editField("Last Name", c.lastName);
+    editField("Business", c.businessName, 60);
+    editField("Street", c.streetAddress, 60);
+    editField("City", c.city);
+    editField("State", c.state, 2);
+    editField("Zip", c.zipCode, 10);
+    editField("Phone", c.phoneNumber, 15);
+    editField("Email", c.email, 60);
+
+    cout << "\nCustomer updated successfully.\n";
 }
 //deletes custmer
 void AllCustomers::DeleteCustomer(size_t index) {

@@ -33,6 +33,8 @@ public:
     void AddCustomersRecursive();
     void UpdateCustomer(size_t index,  const Customer& updated); 
     void DeleteCustomer(size_t index);
+	void UpdateCustomerInteractive(size_t index); //added for interactive update
+
     
 	    
     //helpers

@@ -1,4 +1,4 @@
-#include <iostream>
+﻿#include <iostream>
 #include <string>
 #include <limits>
 #include "AllCustomers.h"
@@ -17,25 +17,20 @@ void CreateWorkflow(AllCustomers& customers, AllPurchases& purchases);
 string GetSafeString(const string& prompt, size_t maxLen);
 //this will print out a numbered list of all the clients and will force
 //the user to pick a valid input
-int SelectCustomerMenu(const AllCustomers& customers) {
-    int count = customers.GetCount();
-    if (count == 0) {
-        cout << "No customers available.\n";
+int SelectCustomerMenu(AllCustomers& customers) {
+    customers.PrintAll();
+
+    cout << "\nEnter Account Number: ";
+    string acct;
+    cin >> acct;
+
+    int idx = customers.FindByAccount(acct);
+    if (idx == -1) {
+        cout << "Account not found.\n";
         return -1;
     }
 
-    cout << "\nSelect a Customer:\n";
-    for (int i = 0; i < count; i++) {
-        const Customer& c = customers.GetCustomerAt(i);
-        cout << i + 1 << ". "
-            << c.firstName << " " << c.lastName
-            << "  (Acct: " << c.accountNumber << ")\n";
-    }
-
-    cout << "Enter choice (1-" << count << "): ";
-    int choice = GetValidatedInt(1, count);
-
-    return choice - 1;
+    return idx;
 }
 
 
@@ -143,9 +138,9 @@ void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases) {
 
         case 2: {
             cout << "\nSort Customers\n";
-            cout << "1. Ascending (A ? Z)\n";
-            cout << "2. Descending (Z ? A)\n";
-            cout << "Enter choice: ";
+            cout << "1. Ascending (A to Z)\n";
+            cout << "2. Descending (Z to A)\n";
+            cout << "\nEnter choice:\n ";
 
             int sortChoice = GetValidatedInt(1, 2);
 
@@ -166,7 +161,7 @@ void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases) {
                 << "  Acct:" << c.accountNumber << "\n";
 
             auto list = purchases.GetPurchasesForAccount(c.accountNumber);
-            cout << "Purchases:\n";
+            cout << "\nPurchases:\n";
             for (const auto& p : list)
                 cout << "- " << p.date << "  " << p.item
                 << "  $" << p.amount << "\n";
@@ -181,7 +176,7 @@ void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases) {
             const auto& c = customers.GetCustomerAt(idx);
             double total = purchases.GetTotalForAccount(c.accountNumber);
 
-            cout << "Total spend: $" << total << "\n";
+            cout << "\nTotal spend: $" << total << "\n";
 
             break;
         }
