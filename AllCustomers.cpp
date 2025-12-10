@@ -100,7 +100,7 @@ void AllCustomers::PrintAll() const {
 
     cout << "\nCustomers\n";
     cout << left
-        << setw(4) << "Idx"
+        
         << setw(20) << "Last Name"
         << setw(20) << "First Name"
         << setw(30) << "Business"
@@ -116,7 +116,7 @@ void AllCustomers::PrintAll() const {
         const auto& c = customers[i];
 
         cout << left
-            << setw(4) << i
+            
             << setw(20) << c.lastName
             << setw(20) << c.firstName
             << setw(30) << c.businessName

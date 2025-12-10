@@ -6,7 +6,6 @@
 
 using namespace std;
 
-
 // prototypes
 int  GetValidatedInt(int min, int max);
 void ShowMainMenu();
@@ -17,9 +16,6 @@ void CreateServiceEstimateWorkflow(AllCustomers& customers, AllPurchases& purcha
 string GetSafeString(const string& prompt, size_t maxLen);
 
 int main() {
-	// figuring out github solo project setup
-    // need to load customers and purchases from files in constructors
-    // look up later how to call customers.LoadFromFile("customers.txt"); etc.
     AllCustomers customers;
     AllPurchases purchases;
     int choice = -1;
@@ -31,7 +27,6 @@ int main() {
         ShowMainMenu();
         cout << "Enter selection (number only): ";
         choice = GetValidatedInt(0, 4);
-        // add my safeguards to prevent code from breaking
 
         switch (choice) {
         case 1:
@@ -56,7 +51,6 @@ int main() {
     return 0;
 }
 
-//fail safe helper
 int GetValidatedInt(int min, int max) {
     int value;
 
@@ -78,7 +72,7 @@ int GetValidatedInt(int min, int max) {
         }
     }
 }
-// added this as a fail safe to trim up entries and provide notification
+
 string GetSafeString(const string& prompt, size_t maxLen) {
     cout << prompt;
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -87,12 +81,11 @@ string GetSafeString(const string& prompt, size_t maxLen) {
     getline(cin, input);
 
     if (input.length() > maxLen) {
-        cout << "**Input too long — trimming to " << maxLen << " characters.**\n";
         input = input.substr(0, maxLen);
     }
     return input;
 }
-// Main menu
+
 void ShowMainMenu() {
     cout << "\nMain Menu\n";
     cout << "1. Customer Management\n";
@@ -102,7 +95,6 @@ void ShowMainMenu() {
     cout << "0. Exit\n";
 }
 
-// Customer management
 void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases) {
     int choice = -1;
 
@@ -120,23 +112,40 @@ void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases) {
 
         choice = GetValidatedInt(0, 7);
 
-
         switch (choice) {
         case 1:
             customers.PrintAll();
             break;
-        case 2:
-            cout << "Sort Client";
+
+        case 2: {
+            cout << "\n\nSort Clients\n";
+            cout << "1. Ascending\n";
+            cout << "2. Descending\n\n";
             int sortChoice = GetValidatedInt(1, 2);
+
             customers.SortByName(sortChoice == 1);
-            cout << "Sorting complete.\n";
+
+            cout << "\nSorted Customer List:\n";
+            customers.PrintAll();   // NEW — show sorted results
 
             break;
-        case 3:
-            cout << "Enter customer index: ";
-            int index = GetValidatedInt(0, customers.GetCount() - 1);
+        }
 
-            const Customer& c = customers.GetCustomerAt(index);
+        case 3: {
+            cout << "\nCustomer List:\n";
+            customers.PrintAll();   // NEW — show list before selection
+
+            cout << "\n\nEnter Account Number: ";
+            string acct;
+            cin >> acct;
+
+            int idx = customers.FindByAccount(acct);
+            if (idx == -1) {
+                cout << "Account not found.\n";
+                break;
+            }
+
+            const Customer& c = customers.GetCustomerAt(idx);
             cout << "\nSelected Customer:\n";
             cout << c.firstName << " " << c.lastName << "  Acct:" << c.accountNumber << "\n";
 
@@ -146,31 +155,46 @@ void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases) {
                 cout << "- " << p.date << "  " << p.item << "  $" << p.amount << "\n";
 
             break;
-        case 4:
-            cout << "Enter customer index: ";
-            int index = GetValidatedInt(0, customers.GetCount() - 1);
-            const auto& c = customers.GetCustomerAt(index);
+        }
+
+
+        case 4: {
+            cout << "Enter Account Number: ";
+            string acct;
+            cin >> acct;
+
+            int idx = customers.FindByAccount(acct);
+            if (idx == -1) {
+                cout << "Account not found.\n";
+                break;
+            }
+
+            const auto& c = customers.GetCustomerAt(idx);
             double total = purchases.GetTotalForAccount(c.accountNumber);
             cout << "Total spend: $" << total << "\n";
 
             break;
+        }
 
         case 5:
             customers.AddCustomersRecursive();
             break;
+
         case 6:
             cout << "select customer and update info.\n";
             break;
+
         case 7:
             cout << "select customer and delete.\n";
             break;
+
         case 0:
             cout << "Returning to main menu.\n";
             break;
         }
     } while (choice != 0);
 }
-// Purchase/session
+
 void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases) {
     int choice = -1;
 
@@ -186,7 +210,7 @@ void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases) {
 
         switch (choice) {
         case 1:
-            cout << "select customer by index, then add new purchase.\n";
+            cout << "select customer by account, then add new purchase.\n";
             break;
         case 2:
             cout << "recursive add purchases.\n";
@@ -201,7 +225,6 @@ void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases) {
     } while (choice != 0);
 }
 
-// File / save 
 void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases) {
     int choice = -1;
 
@@ -219,15 +242,19 @@ void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases) {
             customers.SaveToFile("customers.csv");
             purchases.SaveToFile("purchases.csv");
             break;
-        case 2:
+
+        case 2: {
             cout << "Enter new customer filename: ";
             string cust = GetSafeString("", 80);
+
             cout << "Enter new purchases filename: ";
             string pur = GetSafeString("", 80);
 
             customers.SaveToFile(cust);
             purchases.SaveToFile(pur);
             break;
+        }
+
         case 0:
             cout << "Returning to main menu.\n";
             break;
@@ -235,7 +262,6 @@ void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases) {
     } while (choice != 0);
 }
 
-// Service estimate 
 void CreateServiceEstimateWorkflow(AllCustomers& customers, AllPurchases& purchases) {
     cout << "\nService Estimate / Checklist\n";
     cout << "- Ask: new or existing client.\n";
@@ -245,5 +271,3 @@ void CreateServiceEstimateWorkflow(AllCustomers& customers, AllPurchases& purcha
     cout << "- Let user add service items (remote, onsite, parts, SSD sizes).\n";
     cout << "- Compute estimated total and optionally log as purchases.\n";
 }
-
-
