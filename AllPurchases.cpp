@@ -54,23 +54,24 @@ bool AllPurchases::LoadFromFile(const string& filename) {
     cout << "Loaded " << purchases.size() << " purchases.\n";
     return true;
 }
+bool AllPurchases::SaveToFile(const string& filename) {
+    string finalName = filename;
+    if (finalName.find('.') == string::npos) finalName += ".csv";
 
-//Save all purchases to CSV
-bool AllPurchases::SaveToFile(const string& filename) const {
-    ofstream file(filename);
-    if (!file.is_open()) {
+    ofstream outFile(finalName);
+    if (!outFile.is_open()) {
         cout << "Error\n";
         return false;
     }
 
     for (const auto& p : purchases) {
-        file << p.accountNumber << ","
-            << p.item << ","
-            << p.date << ","
-            << p.amount << "\n";
+        outFile << p.accountNumber << ","
+                << p.date << ","
+                << p.item << ","
+                << p.amount << "\n";
     }
 
-    cout << "Purchases saved to " << filename << "\n";
+    cout << "Purchases Saved to: " << finalName << "\n";
     return true;
 }
 

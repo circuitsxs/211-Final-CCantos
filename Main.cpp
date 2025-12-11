@@ -13,44 +13,135 @@ void ShowMainMenu();
 void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases);
 void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases);
 void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases);
-//got help from chatgpt for this workflow function
-void CreateWorkflow(AllCustomers& customers, AllPurchases& purchases);
 string GetSafeString(const string& prompt, size_t maxLen);
-//this will print out a numbered list of all the clients and will force
-//the user to pick a valid input
-int SelectCustomerMenu(AllCustomers& customers) {
-    customers.PrintAll();
 
-    cout << "\nEnter Account Number: ";
-    string acct;
-    cin >> acct;
+//select customer by index instead of account number
 
-    int idx = customers.FindByAccount(acct);
-    if (idx == -1) {
-        cout << "Account not found.\n";
+int SelectCustomerByIndex(AllCustomers& customers) {
+    customers.PrintAll();  // displays list
+
+    if (customers.GetCount() == 0) {
+        cout << "No customers available.\n";
         return -1;
     }
 
-    return idx;
+    cout << "Select a customer by number (1 - " << customers.GetCount() << "): ";
+    int idx = GetValidatedInt(1, customers.GetCount());
+
+    return idx - 1; // convert to zero-based index
 }
-Purchase GetPurchaseInput(const string& accountNumber) {
+
+//crazy updated service selection function update
+Purchase GetServiceOnly(const string& accountNumber) {
     Purchase p;
     p.accountNumber = accountNumber;
 
-    cout << "Enter item / session description: ";
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    getline(cin, p.item);
+    cout << "\nSelect a service type:\n";
+    cout << "1. Remote Session - $45\n";
+    cout << "2. Onsite Visit - $85\n";
+    cout << "3. Malware Cleanup - $120\n";
+    cout << "4. SSD Upgrade - $100\n";
+    cout << "5. New PC Setup - $150\n";
+    cout << "6. Custom Item (manual entry)\n";
+    cout << "Enter choice: ";
 
-    cout << "Enter date (MM/DD/YYYY): ";
-    getline(cin, p.date);
+    int choice = GetValidatedInt(1, 6);
+    cin.ignore(numeric_limits<streamsize>::max(), '\n'); // updated: prevent hanging
 
-    cout << "Enter amount: $";
-    cin >> p.amount;
+    switch (choice) {
+    case 1: p.item = "Remote Session";     p.amount = 45.00; break;
+    case 2: p.item = "Onsite Visit";       p.amount = 85.00; break;
+    case 3: p.item = "Malware Cleanup";    p.amount = 120.00; break;
+    case 4: p.item = "SSD Upgrade";        p.amount = 100.00; break;
+    case 5: p.item = "New PC Setup";       p.amount = 150.00; break;
+
+    case 6:
+        cout << "Enter custom item description: ";
+        getline(cin, p.item);
+
+        cout << "Enter amount: $";
+        cin >> p.amount;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        break;
+    }
 
     return p;
 }
 
+//safe date entry
+string GetValidatedDate() {
+    string date;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    while (true) {
+        cout << "Enter date (MM/DD/YYYY): ";
+        getline(cin, date);
+
+        if (date.length() == 10 && date[2] == '/' && date[5] == '/')
+            return date;
+
+        cout << "Invalid date format. Use MM/DD/YYYY.\n";
+    }
+}
+
+//to satisfy recursion requirement for adding multiple purchases
+void AddPurchasesRecursive(AllCustomers& customers, AllPurchases& purchases) {
+
+    cout << "\nSelect a customer to add purchases.\n";
+    int idx = SelectCustomerByIndex(customers); // note: updated to index-select
+    if (idx == -1) return;
+
+    const Customer& c = customers.GetCustomerAt(idx);
+
+    cout << "\nAdding purchase(s) for:\n";
+    cout << c.firstName << " " << c.lastName
+        << " (Acct: " << c.accountNumber << ")\n\n";
+
+    // shared date entry
+    string date = GetValidatedDate();
+
+    vector<Purchase> sessionList;
+    int again = 0;
+
+    do {
+        //choose service
+        Purchase p = GetServiceOnly(c.accountNumber);
+
+        p.date = date;
+
+        purchases.AddPurchase(p);
+        sessionList.push_back(p);
+
+        cout << "\nAdd another service for THIS customer & date? (1 = yes, 0 = no): ";
+        again = GetValidatedInt(0, 1);
+
+    } while (again == 1);
+
+    // summary
+    cout << "\nService Summary\n";
+    cout << "----------------------------------------\n";
+    double total = 0;
+
+    for (const auto& p : sessionList) {
+        cout << left << setw(30) << p.item
+            << "$" << fixed << setprecision(2) << p.amount << "\n";
+        total += p.amount;
+    }
+
+    cout << "----------------------------------------\n";
+    cout << "TOTAL: $" << fixed << setprecision(2) << total << "\n\n";
+
+    // RECURSIVE PROMPT — adds for ANOTHER customer *thankyouchatgpt*
+    cout << "\nAdd purchases for ANOTHER customer? (1 = yes, 0 = no): ";
+    int more = GetValidatedInt(0, 1);
+
+    if (more == 1) {
+        AddPurchasesRecursive(customers, purchases);   //recursion here
+    }
+}
+
 int main() {
+
     AllCustomers customers;
     AllPurchases purchases;
     int choice = -1;
@@ -61,21 +152,12 @@ int main() {
     do {
         ShowMainMenu();
         cout << "Enter selection (number only): ";
-        choice = GetValidatedInt(0, 4);
+        choice = GetValidatedInt(0, 3); // note: option 3 removed
 
         switch (choice) {
-        case 1:
-            HandleCustomerMenu(customers, purchases);
-            break;
-        case 2:
-            HandlePurchaseMenu(customers, purchases);
-            break;
-        case 3:
-            CreateWorkflow(customers, purchases);
-            break;
-        case 4:
-            HandleFileMenu(customers, purchases);
-            break;
+        case 1: HandleCustomerMenu(customers, purchases); break;
+        case 2: HandlePurchaseMenu(customers, purchases); break;
+        case 3: HandleFileMenu(customers, purchases); break;
         case 0:
             cout << "auto-save any unsaved work before exit.\n";
             cout << "Goodbye.\n";
@@ -85,6 +167,7 @@ int main() {
 
     return 0;
 }
+
 //forces user to enter a valid integer within a range
 int GetValidatedInt(int min, int max) {
     int value;
@@ -92,12 +175,10 @@ int GetValidatedInt(int min, int max) {
     while (true) {
         if (cin >> value) {
             if (value >= min && value <= max) {
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
                 return value;
             }
             else {
-                cout << "Enter a number between "
-                    << min << " and " << max << ": ";
+                cout << "Enter a number between " << min << " and " << max << ": ";
             }
         }
         else {
@@ -107,6 +188,7 @@ int GetValidatedInt(int min, int max) {
         }
     }
 }
+
 //prompts and clears left over input junk
 string GetSafeString(const string& prompt, size_t maxLen) {
     cout << prompt;
@@ -120,194 +202,216 @@ string GetSafeString(const string& prompt, size_t maxLen) {
     }
     return input;
 }
+
 //main menu display
 void ShowMainMenu() {
     cout << "\nMain Menu\n";
     cout << "1. Customer Management\n";
     cout << "2. Purchase / Session Management\n";
-    cout << "3. Create Service Estimate / Checklist\n";
-    cout << "4. File / Save Options\n";
+    cout << "3. File / Save Options\n";  // workflow removed
     cout << "0. Exit\n";
 }
 
+//CUSTOMER MANAGEMENT major update- it was too cluttered before
 void HandleCustomerMenu(AllCustomers& customers, AllPurchases& purchases) {
+
     int choice = -1;
 
     do {
         cout << "\nCustomer Management\n";
-        cout << "1. Print all customers\n";
-        cout << "2. Sort customers \n";
-        cout << "3. View a customer's details + purchases\n";
-        cout << "4. Print total spend for a customer\n";
-        cout << "5. Add new customer(s)\n";
-        cout << "6. Update a customer's information\n";
-        cout << "7. Delete a customer\n";
+        cout << "1. View / Search Customers\n";
+        cout << "2. Edit Customers\n";
+        cout << "3. Add new customer(s)\n";
         cout << "0. Back to Main Menu\n";
-        cout << "Enter choice: ";
+        cout << "\nEnter choice: ";
 
-        choice = GetValidatedInt(0, 7);
+        choice = GetValidatedInt(0, 3);
 
         switch (choice) {
+
+            //VIEW / SEARCH SUBMENU 
         case 1: {
-            cout << "Select a customer to add a purchase.\n";
-            int idx = SelectCustomerMenu(customers);
-            if (idx == -1) break;
+            int vchoice = -1;
 
-            const Customer& c = customers.GetCustomerAt(idx);
+            do {
+                cout << "\nView / Search Customers\n";
+                cout << "1. Print all customers\n";
+                cout << "2. Sort customers\n";
+                cout << "3. View customer details + purchases\n";
+                cout << "4. Print total spend for a customer\n";
+                cout << "0. Back\n";
+                cout << "\nEnter choice: ";
 
-            cout << "\nAdding a new purchase for:\n";
-            cout << c.firstName << " " << c.lastName
-                << " (Acct: " << c.accountNumber << ")\n\n";
+                vchoice = GetValidatedInt(0, 4);
 
-            Purchase p = GetPurchaseInput(c.accountNumber);
-            purchases.AddPurchase(p);
+                switch (vchoice) {
 
-            cout << "\nPurchase added successfully.\n\n";
-            break;
-        }
-
-		case 2: { // updated sorting options
-            cout << "\nSort Customers\n";
-            cout << "1. By Name (A to Z)\n";
-            cout << "2. By Name (Z to A)\n";
-            cout << "3. By Business (A to Z)\n";
-            cout << "4. By Business (Z to A)\n";
-            cout << "\nEnter choice:\n ";
-
-            int sortChoice = GetValidatedInt(1, 4);
-
-            switch (sortChoice) {
-            case 1:
-                customers.SortByName(true);
-                break;
-            case 2:
-                customers.SortByName(false);
-                break;
-            case 3:
-                customers.SortByBusiness(true);
-                break;
-            case 4:
-                customers.SortByBusiness(false);
-                break;
-            }
-
-            customers.PrintAll();
-            break;
-        }
-			  //serious cosmetic update to customer details view
-        case 3: {
-            int idx = SelectCustomerMenu(customers);
-            if (idx == -1) break;
-
-            const Customer& c = customers.GetCustomerAt(idx);
-
-            cout << "\nCustomer Details\n";
-            cout << "--------------------------------------------------\n";
-
-            cout << "Name:           " << c.firstName << " " << c.lastName << "\n";
-            cout << "Business:       " << c.businessName << "\n";
-            cout << "Account #:      " << c.accountNumber << "\n\n";
-
-            cout << "Address:\n";
-            cout << "    Street:     " << c.streetAddress << "\n";
-            cout << "    City:       " << c.city << "\n";
-            cout << "    State:      " << c.state << "\n";
-            cout << "    Zip:        " << c.zipCode << "\n\n";
-            cout << "Phone:          " << c.phoneNumber << "\n";
-            cout << "Email:          " << c.email << "\n\n";
-
-            // Purchases section
-            auto list = purchases.GetPurchasesForAccount(c.accountNumber);
-
-            cout << "Purchases:\n";
-            cout << "--------------------------------------------------\n";
-
-            if (list.empty()) {
-                cout << "No purchases found for this customer.\n";
-            }
-            else {
-                for (const auto& p : list) {
-                    cout << p.date << "    "
-                        << left << setw(25) << p.item
-                        << " $" << fixed << setprecision(2) << p.amount << "\n";
+                case 1: {
+                    cout << "\n--- Customer List ---\n\n";
+                    customers.PrintAll();
+                    cout << "\nPress ENTER to return...";
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    cin.get();
+                    break;
                 }
-            }
 
-            cout << "\n";
+                case 2: {
+                    cout << "\nSort Customers\n";
+                    cout << "1. By Name (A to Z)\n";
+                    cout << "2. By Name (Z to A)\n";
+                    cout << "3. By Business (A to Z)\n";
+                    cout << "4. By Business (Z to A)\n";
+                    cout << "\nEnter choice: ";
+
+                    int s = GetValidatedInt(1, 4);
+
+                    switch (s) {
+                    case 1: customers.SortByName(true); break;
+                    case 2: customers.SortByName(false); break;
+                    case 3: customers.SortByBusiness(true); break;
+                    case 4: customers.SortByBusiness(false); break;
+                    }
+
+                    customers.PrintAll();
+                    break;
+                }
+
+                case 3: {
+                    int idx = SelectCustomerByIndex(customers);  // updated index select
+                    if (idx == -1) break;
+
+                    const Customer& c = customers.GetCustomerAt(idx);
+
+                    cout << "\nCustomer Details\n";
+                    cout << "--------------------------------------------------\n";
+                    cout << "Name:           " << c.firstName << " " << c.lastName << "\n";
+                    cout << "Business:       " << c.businessName << "\n";
+                    cout << "Account #:      " << c.accountNumber << "\n\n";
+
+                    cout << "Address:\n";
+                    cout << "    Street:     " << c.streetAddress << "\n";
+                    cout << "    City:       " << c.city << "\n";
+                    cout << "    State:      " << c.state << "\n";
+                    cout << "    Zip:        " << c.zipCode << "\n\n";
+
+                    cout << "Phone:          " << c.phoneNumber << "\n";
+                    cout << "Email:          " << c.email << "\n\n";
+
+                    auto list = purchases.GetPurchasesForAccount(c.accountNumber);
+
+                    cout << "Purchases:\n";
+                    cout << "--------------------------------------------------\n";
+
+                    if (list.empty()) cout << "No purchases found.\n";
+                    else {
+                        for (const auto& p : list) {
+                            cout << left << setw(12) << p.date
+                                << left << setw(25) << p.item
+                                << " $" << fixed << setprecision(2) << p.amount << "\n";
+                        }
+                    }
+
+                    cout << "\n";
+                    break;
+                }
+
+                case 4: {
+                    int idx = SelectCustomerByIndex(customers); // updated
+                    if (idx == -1) break;
+
+                    const Customer& c = customers.GetCustomerAt(idx);
+                    double total = purchases.GetTotalForAccount(c.accountNumber);
+
+                    cout << "\nTotal spend: $" << fixed << setprecision(2) << total << "\n";
+                    break;
+                }
+
+                case 0:
+                    break;
+                }
+
+            } while (vchoice != 0);
+
             break;
         }
 
-        case 4: {
-            int idx = SelectCustomerMenu(customers);
-            if (idx == -1) break;
+              //EDIT CUSTOMER SUBMENU
+        case 2: {
+            int echoice = -1;
 
-            const auto& c = customers.GetCustomerAt(idx);
-            double total = purchases.GetTotalForAccount(c.accountNumber);
+            do {
+                cout << "\nEdit Customers\n";
+                cout << "1. Update customer information\n";
+                cout << "2. Delete customer\n";
+                cout << "0. Back\n";
+                cout << "\nEnter choice: ";
 
-            cout << "\nTotal spend: $" << total << "\n";
+                echoice = GetValidatedInt(0, 2);
+
+                switch (echoice) {
+
+                case 1: {
+                    int idx = SelectCustomerByIndex(customers);
+                    if (idx == -1) break;
+
+                    customers.UpdateCustomerInteractive(idx);
+                    break;
+                }
+
+                case 2: {
+                    int idx = SelectCustomerByIndex(customers);
+                    if (idx == -1) break;
+
+                    const Customer& c = customers.GetCustomerAt(idx);
+
+                    cout << "\nYou are about to delete this customer:\n";
+                    cout << "--------------------------------------------\n";
+                    cout << "Name:      " << c.firstName << " " << c.lastName << "\n";
+                    cout << "Business:  " << c.businessName << "\n";
+                    cout << "Account #: " << c.accountNumber << "\n";
+                    cout << "City:      " << c.city << "\n";
+                    cout << "State:     " << c.state << "\n";
+                    cout << "Zip:       " << c.zipCode << "\n";
+                    cout << "Phone:     " << c.phoneNumber << "\n";
+                    cout << "Email:     " << c.email << "\n";
+                    cout << "--------------------------------------------\n";
+
+                    cout << "\nDelete this customer? (1 = Yes, 0 = No): ";
+                    int confirm;
+                    confirm = GetValidatedInt(0, 1);
+
+                    if (confirm == 1) {
+                        customers.DeleteCustomer(idx);
+                        cout << "\nCustomer deleted.\n";
+                    }
+                    else {
+                        cout << "\nCustomer NOT deleted.\n";
+                    }
+
+                    break;
+                }
+
+                case 0:
+                    break;
+                }
+
+            } while (echoice != 0);
 
             break;
         }
-
-        case 5:
+        case 3:
             customers.AddCustomersRecursive();
             break;
-			//updated customer info interactive edit
-        case 6: {
-            int idx = SelectCustomerMenu(customers);
-            if (idx == -1) break;  // no customers
 
-            // Display the current customer before editing
-            const Customer& c = customers.GetCustomerAt(idx);
-
-            cout << "\nEditing Customer:\n";
-            cout << c.firstName << " " << c.lastName
-                << " (Acct: " << c.accountNumber << ")\n\n";
-
-            customers.UpdateCustomerInteractive(idx);
-
-            break;
-        }
-
-		case 7: {  //serious case 7 update for delete confirmation
-            int idx = SelectCustomerMenu(customers);
-            if (idx == -1) break;
-
-            const Customer& c = customers.GetCustomerAt(idx);
-
-            cout << "\nYou are about to delete this customer:\n";
-            cout << "--------------------------------------------\n";
-            cout << "Name:      " << c.firstName << " " << c.lastName << "\n";
-            cout << "Business:  " << c.businessName << "\n";
-            cout << "Account #: " << c.accountNumber << "\n";
-            cout << "City:      " << c.city << "\n";
-            cout << "State:     " << c.state << "\n";
-            cout << "Zip:       " << c.zipCode << "\n";
-            cout << "Phone:     " << c.phoneNumber << "\n";
-            cout << "Email:     " << c.email << "\n";
-            cout << "--------------------------------------------\n";
-
-            cout << "\nAre you sure you want to delete this customer? (1 = Yes, 0 = No): ";
-            int confirm;
-            cin >> confirm;
-
-            if (confirm == 1) {
-                customers.DeleteCustomer(idx);
-                cout << "\nCustomer deleted successfully.\n";
-            }
-            else {
-                cout << "\nCustomer NOT deleted.\n";
-            }
-
-            break;
-        }
         case 0:
             cout << "Returning to main menu.\n";
             break;
         }
+
     } while (choice != 0);
 }
-//major update to purchase menu for better flow
+
+//PURCHASE MANAGEMENT updated
 void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases) {
     int choice = -1;
 
@@ -317,63 +421,66 @@ void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases) {
         cout << "2. Add multiple purchases / sessions (recursive)\n";
         cout << "3. View all purchases / sessions for a customer\n";
         cout << "0. Back to Main Menu\n";
-        cout << "Enter choice: ";
+        cout << "\n\nEnter choice: ";
 
         choice = GetValidatedInt(0, 3);
 
         switch (choice) {
 
-            //ADD ONE PURCHASE
-            case 1: {
-            cout << "Select a customer to add a purchase.\n";
-            int idx = SelectCustomerMenu(customers);
+        case 1: {
+            cout << "Select a customer to add purchases.\n";
+            int idx = SelectCustomerByIndex(customers); //updated
             if (idx == -1) break;
 
             const Customer& c = customers.GetCustomerAt(idx);
 
-            cout << "\nAdding new purchase for:\n";
+            cout << "\nAdding purchase(s) for:\n";
             cout << c.firstName << " " << c.lastName
                 << " (Acct: " << c.accountNumber << ")\n\n";
 
-            Purchase p = GetPurchaseInput(c.accountNumber);
-            purchases.AddPurchase(p);
+            //Ask for date ONCE
+            string date = GetValidatedDate();
 
-            cout << "\nPurchase added successfully.\n\n";
-            break;
-        }
-
-              //ADD MULTIPLE PURCHASES
-            case 2: {
-            cout << "Select a customer to add multiple purchases.\n";
-            int idx = SelectCustomerMenu(customers);
-            if (idx == -1) break;
-
-            const Customer& c = customers.GetCustomerAt(idx);
-
-            cout << "\nAdding purchases for:\n";
-            cout << c.firstName << " " << c.lastName
-                << " (Acct: " << c.accountNumber << ")\n\n";
-
+            vector<Purchase> sessionList;
             int again = 0;
 
             do {
-                Purchase p = GetPurchaseInput(c.accountNumber);
-                purchases.AddPurchase(p);
+                Purchase p = GetServiceOnly(c.accountNumber);
 
-                cout << "\nAdd another? (1 = yes, 0 = no): ";
-                cin >> again;
+                p.date = date;
+
+                purchases.AddPurchase(p);
+                sessionList.push_back(p);
+
+                cout << "\nAdd another service for this date? (1 = yes, 0 = no): ";
+                again = GetValidatedInt(0, 1);
 
             } while (again == 1);
 
-            cout << "\nAll purchases added.\n\n";
+            cout << "\nService Summary\n";
+            cout << "----------------------------------------\n";
+
+            double total = 0;
+            for (const auto& p : sessionList) {
+                cout << left << setw(30) << p.item
+                    << "$" << fixed << setprecision(2) << p.amount << "\n";
+                total += p.amount;
+            }
+
+            cout << "----------------------------------------\n";
+            cout << "TOTAL: $" << fixed << setprecision(2) << total << "\n\n";
+
             break;
         }
 
-              //VIEW PURCHASE HISTORY
-             
+        case 2:
+            cout << "\nRECURSIVE MODE: Add purchases for multiple customers.\n";
+            AddPurchasesRecursive(customers, purchases);
+            break;
+
         case 3: {
             cout << "Select a customer to view purchases.\n";
-            int idx = SelectCustomerMenu(customers);
+            int idx = SelectCustomerByIndex(customers); // updated
             if (idx == -1) break;
 
             const Customer& c = customers.GetCustomerAt(idx);
@@ -386,15 +493,14 @@ void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases) {
             auto list = purchases.GetPurchasesForAccount(c.accountNumber);
 
             if (list.empty()) {
-                cout << "No purchases found for this customer.\n\n";
+                cout << "No purchases found.\n\n";
                 break;
             }
 
             for (const auto& p : list) {
                 cout << left << setw(12) << p.date
                     << left << setw(30) << p.item
-                    << "$" << fixed << setprecision(2) << p.amount
-                    << "\n";
+                    << "$" << fixed << setprecision(2) << p.amount << "\n";
             }
 
             cout << "\n";
@@ -409,7 +515,7 @@ void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases) {
     } while (choice != 0);
 }
 
-
+//FILE MENU
 void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases) {
     int choice = -1;
 
@@ -418,7 +524,7 @@ void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases) {
         cout << "1. Save changes (overwrite original files)\n";
         cout << "2. Save changes as new files\n";
         cout << "0. Back to Main Menu\n";
-        cout << "Enter choice: ";
+        cout << "\n\nEnter choice: ";
 
         choice = GetValidatedInt(0, 2);
 
@@ -447,12 +553,3 @@ void HandleFileMenu(AllCustomers& customers, AllPurchases& purchases) {
     } while (choice != 0);
 }
 
-void CreateWorkflow(AllCustomers& customers, AllPurchases& purchases) {
-    cout << "\nService Estimate / Checklist\n";
-    cout << "- Ask: new or existing client.\n";
-    cout << "- If existing: show indexed list and select.\n";
-    cout << "- If new: create customer first.\n";
-    cout << "- Ask for complaint / issue text.\n";
-    cout << "- Let user add service items (remote, onsite, parts, SSD sizes).\n";
-    cout << "- Compute estimated total and optionally log as purchases.\n";
-}
