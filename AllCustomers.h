@@ -26,7 +26,7 @@ public:
 	//print and sort
     void PrintAll() const;
     void SortByName(bool ascending);
-   
+	void SortByBusiness(bool ascending); //added for business name sort
     
 	//add, update, delete
     void AddCustomer(const Customer& c);
