@@ -26,13 +26,15 @@ public:
 	//print and sort
     void PrintAll() const;
     void SortByName(bool ascending);
-   
+	void SortByBusiness(bool ascending); //added for business name sort
     
 	//add, update, delete
     void AddCustomer(const Customer& c);
     void AddCustomersRecursive();
     void UpdateCustomer(size_t index,  const Customer& updated); 
     void DeleteCustomer(size_t index);
+	void UpdateCustomerInteractive(size_t index); //added for interactive update
+
     
 	    
     //helpers
