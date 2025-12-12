@@ -1,3 +1,43 @@
-617,12/19/2021,Remote Session,45
-617,12/19/2021,SSD Upgrade,100
-601,12/21/1020,Onsite Visit,85
+date,accountNumber,item,amount
+06/03/2025,900,Desktop support,500
+06/10/2025,900,Email configuration,500
+06/17/2025,900,SharePoint setup,500
+06/24/2025,900,Data migration,500
+07/01/2025,900,Device deployment,500
+07/08/2025,900,Network troubleshooting,500
+07/15/2025,900,Account provisioning,500
+07/22/2025,900,User training,500
+07/29/2025,900,Cloud storage setup,500
+08/05/2025,900,Email archiving,500
+08/12/2025,900,SharePoint training,500
+08/19/2025,900,Intern supervision,500
+08/26/2025,900,System maintenance,500
+06/05/2025,617,Google Workspace admin,140
+06/12/2025,617,Rediker SIS support,140
+06/19/2025,617,Bluebook exam support,140
+06/26/2025,617,Chromebook troubleshooting,140
+07/03/2025,617,Wireless troubleshooting,140
+07/10/2025,617,Faculty tech support,140
+07/17/2025,617,Student data validation,140
+07/24/2025,617,Exam readiness support,140
+07/31/2025,617,Senior photo systems,140
+08/07/2025,617,Device compliance checks,140
+08/14/2025,617,Network diagnostics,140
+08/21/2025,617,IT documentation,140
+08/28/2025,617,Classroom tech support,140
+06/04/2025,800,Zoom hosting,90
+06/11/2025,800,Screen share support,100
+06/18/2025,800,Zoom troubleshooting,80
+07/02/2025,800,Breakout room setup,90
+07/09/2025,800,Meeting facilitation,100
+07/23/2025,800,Live session support,85
+08/06/2025,800,Zoom coordination,90
+08/13/2025,800,Session monitoring,95
+08/27/2025,800,Technical facilitation,100
+12/19/2025,618,Remote Session,45
+12/19/2025,701,Malware Cleanup,120
+12/19/2025,701,basic maintenance,20
+12/19/2026,750,Onsite Visit,85
+12/19/2026,750,Windows 11 tutorial,20
+12/19/2025,751,setup police scanner,20
+12/20/2024,618,New PC Setup,150
