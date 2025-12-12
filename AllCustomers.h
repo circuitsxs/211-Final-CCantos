@@ -22,8 +22,8 @@ struct Customer {
 
 class AllCustomers {
 public:
-    AllCustomers();                     // constructor
-    ~AllCustomers();                    // destructor
+    AllCustomers();     // constructor
+    ~AllCustomers();    // destructor
 
     // file operations
     bool LoadFromFile(const string& filename);
@@ -40,6 +40,7 @@ public:
     const Customer& GetCustomerAt(size_t index) const;
     Customer& GetCustomerAt(size_t index);
     int GetCount() const { return (int)customers.size(); }
+
     int FindByAccount(const string& acct) const;
 
     // sorting

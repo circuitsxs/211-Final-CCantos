@@ -1,7 +1,9 @@
-Mike,Cosentino,St Peters Boys High School,617,200 Clinton Ave,Staten island,Ny,10301,718-447-1676,mcosentino@stpetersboyshs.org
-John,Fodera,St Peters Boys High School,618,200 Clinton Ave,Staten island,Ny,10301,718-447-1676,jfodera@stpetersboyshs.org
-Anthony,Castagliola,Essential Plumbing,619,97 Storer Avenue,Staten island,Ny,10309,718-658-7595,infoessentialplumbingnyc@gmail.com
-Nancy,Argenziano,Private Client,620,98 Cortelyou Ave,Staten island,Ny,10312,347-729-6662,noemail
-Dawn,Mattera,Accurate Electrical,621,Sharrotts Rd #7,Staten island,Ny,10309,718-668-3220,Dawn@accurate180.com
-Anthony,Gaudio,Private Client,622,123 Main St,Staten island,Ny,10314,917-385-8525,noemail
-Test,Tester,Testing co,601,123 test st,Brooklyn,Ny,11206,718-371-5523,testing@testco.com
+firstName,lastName,businessName,accountNumber,street,city,state,zip,phone,email
+St,Peters,St peters boys high school,617,200 Clinton Ave,Staten island,Ny,10301,718-447-1676,info@stpetersboyshs.org
+John,Fodera,Private client,618,St Peters Boys High School,Staten island,Ny,10301,718-447-1676,jfodera@stpetersboyshs.org
+Snug,Harbor,Snug harbor cultural center,700,1000 Richmond Ter,Staten island,Ny,10301,718-425-3504,info@snug-harbor.org
+Anthony,Gaudio,Precision test & balance,701,244 Maple Place,Mineola,Ny,11501,718-994-2300,anthony@ptbny.com
+Nancy,Argenziano,Private client,750,98 Cortelyou Ave,Staten island,Ny,10304,347-729-6662,
+Annette,Bianco,Private client,751,Stonegate Drive,Staten island,Ny,10304,718-902-7627,
+Richard,Moore,SIBOR,800,40 Exchange Place,Staten island,Ny,10301,718-979-0180,rmohr@sibor.com
+Adam,Menoni,Qualitech computers,900,199 3rd Street,Staten island,Ny,10306,718-816-0076,
