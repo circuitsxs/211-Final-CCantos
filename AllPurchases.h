@@ -6,35 +6,32 @@
 #include <vector>
 using namespace std;
 
-//single purchase record
+// single purchase record
 struct Purchase {
     string accountNumber;
     string item;
-    string date;   
+    string date;
     double amount = 0.0;
 };
-
-class AllCustomers;  
-
-//all customer purchases
 
 class AllPurchases {
 public:
     AllPurchases() = default;
+    ~AllPurchases() = default;  // not required but included
 
-    // load from file
+    // load all purchases from file
     bool LoadFromFile(const string& filename);
 
-    // save to file
+    // save all purchases to file
     bool SaveToFile(const string& filename) const;
 
-    //  add a purchase
+    // add a new purchase
     void AddPurchase(const Purchase& p);
 
-    // get all purchases for one account
+    // get purchases for a specific account
     vector<Purchase> GetPurchasesForAccount(const string& accountNumber) const;
 
-    // compute total spend for one account
+    // compute total spend
     double GetTotalForAccount(const string& accountNumber) const;
 
 private:
