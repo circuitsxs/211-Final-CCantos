@@ -181,11 +181,12 @@ void ShowMainMenu() {
 }
 
 // customer menu
+// customer menu
 void HandleCustomerMenu(AllCustomers& customers, AllPurchases&) {
     int choice;
     do {
         VaporHeader("Customer Management");
-                
+
         cout << "1. View Customers\n";
         cout << "2. Edit Customer\n";
         cout << "3. Add New Customer\n";
@@ -195,6 +196,38 @@ void HandleCustomerMenu(AllCustomers& customers, AllPurchases&) {
 
         if (choice == 1) {
             customers.PrintAll();
+
+            cout << "\nSort customers?\n";
+            cout << "1. Last name (A-Z)\n";
+            cout << "2. Last name (Z-A)\n";
+            cout << "3. Business name (A-Z)\n";
+            cout << "4. Business name (Z-A)\n";
+            cout << "0. No sorting\n";
+
+            int sortChoice = GetValidatedInt(0, 4);
+
+            switch (sortChoice) {
+            case 1:
+                customers.SortByName(true);
+                break;
+            case 2:
+                customers.SortByName(false);
+                break;
+            case 3:
+                customers.SortByBusiness(true);
+                break;
+            case 4:
+                customers.SortByBusiness(false);
+                break;
+            default:
+                break;
+            }
+
+            if (sortChoice != 0) {
+                cout << "\nSorted Results:\n";
+                customers.PrintAll();
+            }
+
             WaitForEnter();
         }
         else if (choice == 2) {
@@ -208,6 +241,8 @@ void HandleCustomerMenu(AllCustomers& customers, AllPurchases&) {
 
     } while (choice != 0);
 }
+
+
 
 // purchase menu
 void HandlePurchaseMenu(AllCustomers& customers, AllPurchases& purchases) {
