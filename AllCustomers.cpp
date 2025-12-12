@@ -171,18 +171,39 @@ string AllCustomers::GenerateAccountNumber() {
     return to_string(nextAccountNumber);
 }
 
-// update customer
-void AllCustomers::UpdateCustomer(size_t index, const Customer& updated) {
-    if (index < customers.size())
-        customers[index] = updated;
-}
-
 // interactive update
 void AllCustomers::UpdateCustomerInteractive(size_t index) {
     if (index >= customers.size()) return;
 
     Customer& c = customers[index];
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    cout << "\nEditing Customer:\n";
+    cout << c.firstName << " " << c.lastName << "\n\n";
+
+    cout << "1. Edit customer\n";
+    cout << "2. Delete customer\n";
+    cout << "0. Cancel\n";
+
+    int choice;
+    cin >> choice;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    if (choice == 2) {
+        cout << "\nAre you sure you want to delete this customer? (1 yes, 0 no)\n";
+        int confirm;
+        cin >> confirm;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        if (confirm == 1) {
+            customers.erase(customers.begin() + index);
+            cout << "Customer deleted.\n";
+        }
+        return;
+    }
+
+    if (choice != 1)
+        return;
 
     auto prompt = [&](const string& label, string& field) {
         cout << label << " [" << field << "]: ";
@@ -208,6 +229,7 @@ void AllCustomers::UpdateCustomerInteractive(size_t index) {
     c.state = NormalizeWord(c.state);
     c.phoneNumber = FormatPhone(c.phoneNumber);
 }
+
 
 // delete customer
 void AllCustomers::DeleteCustomer(size_t index) {

@@ -12,13 +12,21 @@ x64/
 
 # Build artifacts
 *.obj
-*.exe
 *.ilk
 *.pdb
 *.tlog
 *.log
 *.idb
 
-# Temporary files
+# Executables
+*.out
+
+# Temporary / cache files
 *.cache
-*.pdb
+*.pch
+*.ipch
+
+# Local test / scratch files
+test.csv
+test2.csv
+
